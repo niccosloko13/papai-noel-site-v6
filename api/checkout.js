@@ -24,6 +24,7 @@ module.exports=async function(req,res){
  res.setHeader("X-Content-Type-Options","nosniff");
  if(req.method!=="POST"){res.setHeader("Allow","POST");return res.status(405).end()}
  if(!validOrigin(req))return res.status(403).json({error:"Origem não autorizada"});
+ if(process.env.CHECKOUT_ENABLED!=="true")return res.status(503).json({error:"Pedidos temporariamente indisponíveis. Fale com nosso atendimento."});
  const body=req.body||{};
  const sessionCandidate=clean(body.sessionId,64);
  const sessionId=/^[a-zA-Z0-9_-]{16,64}$/.test(sessionCandidate)?sessionCandidate:"";
