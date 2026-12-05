@@ -178,6 +178,7 @@ form.addEventListener("submit",async e=>{
  }catch(error){showMessage(error.message||"Falha ao registrar o pedido. Tente novamente.");button.disabled=false;button.innerHTML='Confirmar pedido <span>→</span>'}
 });
 updateTotal();
+fetch("/api/checkout-config",{cache:"no-store",credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(config=>{if(config?.enabled===false){const button=$("#submitOrder");button.disabled=true;button.textContent="Pedidos temporariamente pausados";showMessage("Estamos preparando a retomada da loja. Fale com nosso atendimento para consultar a disponibilidade.");}}).catch(()=>{});
 fetch("/api/products",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
  const product=data?.products?.find(x=>x.id==="basic");
  if(product&&Number(product.price)>0){price=Number(product.price);updateTotal()}
