@@ -1,7 +1,8 @@
 (()=>{
  "use strict";
  const consentKey="natal_meta_marketing_consent_v1";
- let id="",loaded=false,bar=null;
+ const id="1480811660860317";
+ let loaded=false,bar=null;
  const pendingEvents=[],pendingPaidOrders=[];
  const accepted=()=>{try{return localStorage.getItem(consentKey)==="yes"}catch{return false}};
  function save(value){try{localStorage.setItem(consentKey,value)}catch{}}
@@ -99,17 +100,10 @@
   }));
   document.body.appendChild(bar);
  }
- async function init(){
-  try{
-   const response=await fetch("/api/public-marketing",{cache:"no-store"});
-   if(!response.ok)return;
-   const settings=await response.json();
-   if(!/^\d{7,25}$/.test(String(settings.metaPixel||"")))return;
-   id=String(settings.metaPixel);
-   hookAnalytics();
-   if(accepted())setupPixel();
-   else{let prior="";try{prior=localStorage.getItem(consentKey)||""}catch{};if(!prior)makeBar()}
-  }catch{}
+ function init(){
+  hookAnalytics();
+  if(accepted())setupPixel();
+  else{let prior="";try{prior=localStorage.getItem(consentKey)||""}catch{};if(!prior)makeBar()}
  }
  window.natalMarketingPreferences=()=>{try{localStorage.removeItem(consentKey)}catch{};location.reload()};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
