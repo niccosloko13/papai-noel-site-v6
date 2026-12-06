@@ -39,7 +39,9 @@ p{font-size:13px;line-height:1.65;color:#71695e;margin:10px auto;max-width:390px
  <div id="processError"></div>
  <p class="support">Esta página atualiza automaticamente. Precisa de ajuda? <a href="https://wa.me/551152970363" target="_blank" rel="noopener">Fale com nosso atendimento</a></p>
 </main>
+<script>try{if(localStorage.getItem("natal_meta_marketing_consent_v1")==="yes"){window.natalPaidOrderQueue=window.natalPaidOrderQueue||[];const pixel=document.createElement("script");pixel.src="/meta-pixel.js?v=20261206-pixel-checkout";document.head.appendChild(pixel)}}catch{}</script>
 <script>
+window.natalPaidOrderQueue=window.natalPaidOrderQueue||[];
 const $=s=>document.querySelector(s),id=new URLSearchParams(location.search).get("id")||"";
 const access=(()=>{try{
  const params=new URLSearchParams(location.hash.replace(/^#/,""));
@@ -53,6 +55,18 @@ const access=(()=>{try{
  return x.id===id?x.accessKey:"";
  }catch{return ""}})();
 let interval=null,attempts=0,redirecting=false;
+function trackVerifiedPurchase(data){
+ if(!["Pago","Produção","Enviado","Concluído"].includes(data.status))return;
+ let hasConsent=false;try{hasConsent=localStorage.getItem("natal_meta_marketing_consent_v1")==="yes"}catch{}
+ if(!hasConsent)return;
+ const key="natal_meta_purchase_"+id;
+ try{if(sessionStorage.getItem(key))return}catch{}
+ const purchase={order_id:id,product_id:"basic",value:Number(data.amount),currency:"BRL"};
+ let queued=false;
+ if(typeof window.natalMarketing?.trackPaidOrder==="function")queued=window.natalMarketing.trackPaidOrder(purchase);
+ else{window.natalPaidOrderQueue.push(purchase);queued=true}
+ if(queued)try{sessionStorage.setItem(key,"yes")}catch{}
+}
 $("#orderId").textContent="Pedido "+(id||"—");
 function error(message){$("#processError").style.display="block";$("#processError").textContent=message;$("#spinner").style.display="none";$("#heading").textContent="Não encontramos seu pedido";$("#message").textContent="Confira o link recebido após a confirmação da compra.";document.querySelector(".steps").style.display="none";$("#orderId").style.display="none"}
 async function check(){
@@ -66,6 +80,7 @@ async function check(){
   if(data.status==="Aguardando pagamento"&&data.canPay&&data.pixPayload){
    redirecting=true;clearInterval(interval);$("#pixStep").classList.add("active");$("#message").textContent="QR Code liberado! Abrindo a página de pagamento...";location.replace("/pagamento-pedido.html?id="+encodeURIComponent(id));return;
   }
+  trackVerifiedPurchase(data);
   if(data.status==="Pagamento informado"||data.status==="Pago"||data.status==="Produção"||data.status==="Enviado"||data.status==="Concluído"){
    $("#heading").textContent="Recebemos seu pedido!";
    $("#message").textContent=data.status==="Pagamento informado"?"Seu aviso de pagamento foi recebido. Nossa equipe está conferindo o crédito.":"O status do seu pedido é "+data.status+".";
