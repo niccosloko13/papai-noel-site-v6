@@ -99,7 +99,7 @@ async function sendPurchaseEvent(orderId){
  }
  const token=clean(process.env.META_CAPI_ACCESS_TOKEN,4096);
  if(!token){
-  await setEventState(orderId,"waiting_config",86400,null,"META_CAPI_ACCESS_TOKEN_MISSING");
+  await setEventState(orderId,"waiting_config",0,null,"META_CAPI_ACCESS_TOKEN_MISSING");
   return {status:"waiting_config"};
  }
  const pixelId=process.env.META_PIXEL_ID||DEFAULT_PIXEL_ID;
@@ -151,9 +151,11 @@ async function sendPurchaseEvent(orderId){
   const retryable=response.status===408||response.status===429||response.status>=500;
   const delay=configError?86400:Math.min(86400,60*Math.pow(2,Math.min(attempts-1,10)));
   await db().query(
-   "UPDATE natal_meta_purchase_events SET status=$2,next_attempt_at=now()+($3::integer*interval '1 second'),"+
+   "UPDATE natal_meta_purchase_events SET status=$2,"+
+   "attempts=CASE WHEN $6::boolean THEN GREATEST(0,attempts-1) ELSE attempts END,"+
+   "next_attempt_at=CASE WHEN $6::boolean THEN now() ELSE now()+($3::integer*interval '1 second') END,"+
    "last_http_status=$4,last_error_code=$5,updated_at=now() WHERE order_id=$1 AND status='sending'",
-   [orderId,configError?"waiting_config":retryable?"retry":"failed",retryable||configError?delay:0,response.status,code.slice(0,80)]
+   [orderId,configError?"waiting_config":retryable?"retry":"failed",retryable||configError?delay:0,response.status,code.slice(0,80),configError]
   );
   return {status:configError?"waiting_config":retryable?"retry":"failed",httpStatus:response.status};
  }catch(error){
@@ -184,7 +186,8 @@ async function processPendingPurchaseEvents(limit=20){
  const batchSize=Math.max(1,Math.min(50,Math.floor(Number(limit)||20)));
  const due=await db().query(
   "SELECT order_id FROM natal_meta_purchase_events "+
-  "WHERE status IN ('pending','waiting_config','retry') AND next_attempt_at<=now() AND attempts<10 "+
+  "WHERE status IN ('pending','waiting_config','retry') AND next_attempt_at<=now() "+
+  "AND (status='waiting_config' OR attempts<10) "+
   "ORDER BY created_at ASC LIMIT $1",
   [batchSize]
  );
