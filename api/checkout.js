@@ -5,6 +5,7 @@ const {initEvents}=require("./events");
 const PRICE_FALLBACK=124.00;
 const digits=v=>String(v||"").replace(/\D/g,"");
 function clean(v,max){return typeof v==="string"?v.trim().slice(0,max):""}
+function metaCookie(v){const value=clean(v,200);return /^[A-Za-z0-9._-]{1,200}$/.test(value)?value:""}
 function validCpf(value){
  const cpf=digits(value);
  if(!/^\d{11}$/.test(cpf)||/^(\d)\1{10}$/.test(cpf))return false;
@@ -29,6 +30,9 @@ module.exports=async function(req,res){
  const sessionCandidate=clean(body.sessionId,64);
  const sessionId=/^[a-zA-Z0-9_-]{16,64}$/.test(sessionCandidate)?sessionCandidate:"";
  const attribution=body.attribution&&typeof body.attribution==="object"?body.attribution:{};
+ const marketingConsent=body.marketingConsent===true;
+ const fbp=marketingConsent?metaCookie(body.fbp):"",fbc=marketingConsent?metaCookie(body.fbc):"";
+ const clientUserAgent=marketingConsent?clean(String(req.headers["user-agent"]||""),500):"";
  const customerName=clean(body.customerName,100),cpf=digits(body.cpf),phone=digits(body.phone),cep=digits(body.cep);
  const address=clean(body.address,120),number=clean(body.number,20),complement=clean(body.complement,100);
  const neighborhood=clean(body.neighborhood,100),city=clean(body.city,100),state=clean(body.state,2).toUpperCase();
@@ -61,6 +65,7 @@ module.exports=async function(req,res){
   const paymentClaimHash=crypto.createHash("sha256").update(accessKey).digest("hex");
   const order={
    customerName,cpf,phone,cep,address,number,complement,neighborhood,city,state,sessionId,
+   marketingConsent,marketingConsentAt:marketingConsent?new Date().toISOString():null,fbp,fbc,clientUserAgent,
    items:[{id:"basic",name:"Lareira Feliz",qty:quantity,unitPrice}],
    subtotal:total,shipping:0,shippingLabel:"Frete grátis",total,
    paymentClaimHash,paymentMethod:"Pix",paymentStatus:"Aguardando liberação manual",

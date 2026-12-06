@@ -2,6 +2,7 @@ const {valid}=require("../_auth");
 const {db,init}=require("../_db");
 const {validatePixPayload}=require("../_pix");
 const {initEvents}=require("../events");
+const {enqueuePurchaseEvent}=require("../_meta-capi");
 module.exports=async function(req,res){
  res.setHeader("Cache-Control","no-store");
  if(!valid(req))return res.status(401).json({error:"Sessão necessária"});
@@ -48,11 +49,17 @@ module.exports=async function(req,res){
    if(current.rows[0].status!=="Pagamento informado")return res.status(409).json({error:"O pedido precisa estar com pagamento informado antes da confirmação"});
    paidSessionId=String(current.rows[0].data?.sessionId||"");
   }
-  const found=await db().query("UPDATE natal_orders SET status=$2,updated_at=now() WHERE id=$1 RETURNING id",[id,status]);
-  if(!found.rowCount)return res.status(404).json({error:"Pedido não encontrado"});
+  const found=status==="Pago"
+   ?await db().query("UPDATE natal_orders SET status=$2,updated_at=now(),data=data||jsonb_build_object('paidAt',now()::text) WHERE id=$1 AND status='Pagamento informado' RETURNING id",[id,status])
+   :await db().query("UPDATE natal_orders SET status=$2,updated_at=now() WHERE id=$1 RETURNING id",[id,status]);
+  if(!found.rowCount)return res.status(status==="Pago"?409:404).json({error:status==="Pago"?"O pedido mudou de status. Atualize a lista antes de confirmar o pagamento.":"Pedido não encontrado"});
   if(status==="Pago"&&paidSessionId){
    try{await initEvents();await db().query("INSERT INTO natal_events(session_id,event_type,page,origin,product_id,order_id) VALUES($1,'payment_confirmed','/admin.html','','basic',$2)",[paidSessionId,id])}
    catch(eventError){console.error("Payment confirmed event",eventError.code||eventError.message)}
+  }
+  if(status==="Pago"){
+   try{await enqueuePurchaseEvent(id)}
+   catch(metaError){console.error("Meta CAPI purchase queue",metaError.code||metaError.message)}
   }
   return res.json({ok:true,id,status});
  }catch(e){

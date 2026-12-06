@@ -22,6 +22,20 @@ try{const startedAt=Number(sessionStorage.getItem("natal_checkout_started_at")||
 if(!startedFromLanding){const initialQuantity=Math.max(1,Math.floor(Number(qty.value)||1));window.natalAnalytics?.track("begin_checkout",{product_id:"basic",value:Number((price*initialQuantity).toFixed(2)),quantity:initialQuantity,currency:"BRL"})}
 let lastCepLookup="",cepController=null;
 const digits=v=>String(v||"").replace(/\D/g,"");
+function metaConsentData(){
+ let accepted=false;try{accepted=localStorage.getItem("natal_meta_marketing_consent_v1")==="yes"}catch{}
+ const sessionId=window.natalAnalytics?.sessionId||"";
+ if(accepted&&/^[a-zA-Z0-9_-]{16,64}$/.test(sessionId)){
+  try{
+   const saved=JSON.parse(localStorage.getItem("natal_meta_consent_sessions")||"[]");
+   const sessions=Array.isArray(saved)?saved:[];
+   if(!sessions.includes(sessionId))sessions.push(sessionId);
+   localStorage.setItem("natal_meta_consent_sessions",JSON.stringify(sessions.slice(-20)));
+  }catch{}
+ }
+ const readCookie=name=>{try{const part=document.cookie.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="));return part?decodeURIComponent(part.slice(name.length+1)):""}catch{return ""}};
+ return {marketingConsent:accepted,fbp:accepted?readCookie("_fbp"):"",fbc:accepted?readCookie("_fbc"):""};
+}
 const sentSteps=new Set();
 function trackStep(step){if(sentSteps.has(step))return;sentSteps.add(step);window.natalAnalytics?.track("checkout_step",{product_id:step})}
 let loggiQuoteController=null,lastLoggiSignature="",loggiQuoteTimer=null;
@@ -171,7 +185,7 @@ form.addEventListener("submit",async e=>{
  trackAddressAndQuote();trackCustomerData();trackStep("confirmacao");
  const button=$("#submitOrder");button.disabled=true;button.textContent="Registrando seu pedido...";
  try{
-  const response=await fetch("/api/checkout",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,sessionId:window.natalAnalytics?.sessionId||"",attribution:window.natalAnalytics?.attribution||{}})});
+  const response=await fetch("/api/checkout",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,...metaConsentData(),sessionId:window.natalAnalytics?.sessionId||"",attribution:window.natalAnalytics?.attribution||{}})});
   const result=await response.json();
   if(!response.ok)throw Error(result.error||"Não foi possível registrar o pedido");
   localStorage.setItem("natal_customer_order_access",JSON.stringify({id:result.id,accessKey:result.accessKey}));

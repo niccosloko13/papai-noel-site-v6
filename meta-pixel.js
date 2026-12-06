@@ -18,7 +18,10 @@
   if(!accepted()||!loaded||typeof window.fbq!=="function")return false;
   const value=Number(order.value);
   if(!order.order_id||!Number.isFinite(value)||value<=0)return false;
-  window.fbq("track","Purchase",{content_ids:[order.product_id||"basic"],content_type:"product",currency:"BRL",value:Number(value.toFixed(2))},{eventID:String(order.order_id)});
+  const dedupeKey="natal_meta_purchase_"+String(order.order_id);
+  try{if(localStorage.getItem(dedupeKey)==="yes")return true}catch{}
+  window.fbq("track","Purchase",{content_ids:[order.product_id||"basic"],content_type:"product",currency:"BRL",value:Number(value.toFixed(2)),order_id:String(order.order_id)},{eventID:String(order.order_id)});
+  try{localStorage.setItem(dedupeKey,"yes")}catch{}
   return true;
  }
  function dispatch(name,data={}){
@@ -46,7 +49,7 @@
   if(!accepted()||!order||!order.order_id||!Number.isFinite(Number(order.value))||Number(order.value)<=0)return false;
   const clean={order_id:String(order.order_id),value:Number(order.value),product_id:order.product_id||"basic"};
   if(loaded)return sendPurchase(clean);
-  pendingPaidOrders.push(clean);
+  if(!pendingPaidOrders.some(item=>item.order_id===clean.order_id))pendingPaidOrders.push(clean);
   return true;
  };
  function setupPixel(){
@@ -75,7 +78,7 @@
   const title=document.createElement("strong");
   title.textContent="Podemos medir a eficácia dos anúncios?";
   const message=document.createElement("p");
-  message.append("Se você aceitar, usaremos o Pixel da Meta para medir visitas e compras confirmadas. Recusar não impede a compra. ");
+  message.append("Se você aceitar, usaremos o Pixel e a API de Conversões da Meta para medir visitas e compras confirmadas. Recusar não impede a compra. ");
   const privacy=document.createElement("a");
   privacy.href="/privacidade.html";
   privacy.textContent="Privacidade";

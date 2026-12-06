@@ -10,7 +10,7 @@ const required=[
   "app.js","checkout-page.js","admin.js","store-data.js","pix.js","analytics.js","meta-pixel.js","lareira-feliz.js","product-gallery.js","marketplace-links.js",
   "styles.css","lareira-feliz.css","product-gallery.css","checkout-own.css","admin.css","checkout-premium.css","customer-experience.css","conversion-refresh.css","hero-rebuild.css","premium-experience.css","hero-clean.css","hero-poster-2026.css","holiday-sections.css","postal-christmas.css","mobile-shopping.css",
   "robots.txt","sitemap.xml",
-  "api/_db.js","api/_pix.js","api/cep.js","api/loggi-quote.js","api/checkout.js","api/admin/auth.js",
+  "api/_db.js","api/_pix.js","api/_meta-capi.js","api/cron/meta-purchases.js","api/customer/marketing-consent.js","api/cep.js","api/loggi-quote.js","api/checkout.js","api/admin/auth.js",
   "api/admin/orders.js","api/admin/settings.js",
   "api/order-status.js","api/events.js","api/admin/analytics.js","api/admin/summary.js","api/admin/checkout-health.js","api/_customer.js","api/customer/auth.js","api/customer/orders.js"
 ];
@@ -25,7 +25,7 @@ for(const rel of jsFiles){
   cp.execFileSync(process.execPath,["--check",path.join(root,rel)],{stdio:"inherit"});
 }
 
-cp.execFileSync(process.execPath,["--test",path.join(root,"tests/pix-payload.test.js"),path.join(root,"tests/admin-navigation.test.js"),path.join(root,"tests/manual-pix-flow.test.js"),path.join(root,"tests/cep-proxy.test.js"),path.join(root,"tests/checkout-flow-ui.test.js"),path.join(root,"tests/loggi-estimate.test.js"),path.join(root,"tests/db-init-race.test.js"),path.join(root,"tests/product-gallery.test.js"),path.join(root,"tests/payment-page-simulation.test.js"),path.join(root,"tests/admin-pix-layout.test.js")],{stdio:"inherit"});
+cp.execFileSync(process.execPath,["--test",path.join(root,"tests/pix-payload.test.js"),path.join(root,"tests/admin-navigation.test.js"),path.join(root,"tests/manual-pix-flow.test.js"),path.join(root,"tests/cep-proxy.test.js"),path.join(root,"tests/checkout-flow-ui.test.js"),path.join(root,"tests/loggi-estimate.test.js"),path.join(root,"tests/db-init-race.test.js"),path.join(root,"tests/product-gallery.test.js"),path.join(root,"tests/payment-page-simulation.test.js"),path.join(root,"tests/admin-pix-layout.test.js"),path.join(root,"tests/meta-pixel-purchase.test.js")],{stdio:"inherit"});
 
 const pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
 if(!pkg.dependencies?.["@neondatabase/serverless"])throw new Error("Missing @neondatabase/serverless dependency");
