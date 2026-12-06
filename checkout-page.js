@@ -24,6 +24,15 @@ let lastCepLookup="",cepController=null;
 const digits=v=>String(v||"").replace(/\D/g,"");
 function metaConsentData(){
  let accepted=false;try{accepted=localStorage.getItem("natal_meta_marketing_consent_v1")==="yes"}catch{}
+ const sessionId=window.natalAnalytics?.sessionId||"";
+ if(accepted&&/^[a-zA-Z0-9_-]{16,64}$/.test(sessionId)){
+  try{
+   const saved=JSON.parse(localStorage.getItem("natal_meta_consent_sessions")||"[]");
+   const sessions=Array.isArray(saved)?saved:[];
+   if(!sessions.includes(sessionId))sessions.push(sessionId);
+   localStorage.setItem("natal_meta_consent_sessions",JSON.stringify(sessions.slice(-20)));
+  }catch{}
+ }
  const readCookie=name=>{try{const part=document.cookie.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="));return part?decodeURIComponent(part.slice(name.length+1)):""}catch{return ""}};
  return {marketingConsent:accepted,fbp:accepted?readCookie("_fbp"):"",fbc:accepted?readCookie("_fbc"):""};
 }
