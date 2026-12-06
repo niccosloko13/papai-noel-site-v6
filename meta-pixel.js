@@ -78,7 +78,7 @@
   const title=document.createElement("strong");
   title.textContent="Podemos medir a eficácia dos anúncios?";
   const message=document.createElement("p");
-  message.append("Se você aceitar, usaremos o Pixel e a API de Conversões da Meta para medir visitas e compras confirmadas. Recusar não impede a compra. ");
+  message.append("Se você aceitar, usaremos o Pixel da Meta para medir visitas e compras confirmadas. Recusar não impede a compra. ");
   const privacy=document.createElement("a");
   privacy.href="/privacidade.html";
   privacy.textContent="Privacidade";
