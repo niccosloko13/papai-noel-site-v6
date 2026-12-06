@@ -3,8 +3,13 @@ document.getElementById("revokeMarketingConsent")?.addEventListener("click",asyn
  event.preventDefault();
  try{localStorage.removeItem("natal_meta_marketing_consent_v1")}catch{}
  try{
-  const sessionId=sessionStorage.getItem("natal_analytics_session")||"";
-  if(/^[a-zA-Z0-9_-]{16,64}$/.test(sessionId))await fetch("/api/customer/marketing-consent",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId}),keepalive:true});
+  const stored=JSON.parse(localStorage.getItem("natal_meta_consent_sessions")||"[]");
+  const sessions=new Set(Array.isArray(stored)?stored:[]);
+  const current=sessionStorage.getItem("natal_analytics_session")||"";
+  if(/^[a-zA-Z0-9_-]{16,64}$/.test(current))sessions.add(current);
+  const ids=[...sessions].filter(id=>/^[a-zA-Z0-9_-]{16,64}$/.test(id)).slice(-20);
+  const results=await Promise.all(ids.map(sessionId=>fetch("/api/customer/marketing-consent",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId}),keepalive:true})));
+  if(results.every(response=>response.ok))localStorage.removeItem("natal_meta_consent_sessions");
  }catch{}
  location.href="index.html";
 });
