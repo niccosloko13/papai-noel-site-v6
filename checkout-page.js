@@ -16,8 +16,10 @@ if(productVideo){
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)playProductVideo()});
  playProductVideo();
 }
-window.natalAnalytics?.track("begin_checkout",{product_id:"basic"});
 let price=Number(window.STORE_DATA?.products?.find(p=>p.id==="basic")?.price)||124.00;
+let startedFromLanding=false;
+try{const startedAt=Number(sessionStorage.getItem("natal_checkout_started_at")||0);startedFromLanding=startedAt>0&&Date.now()-startedAt<1200000;sessionStorage.removeItem("natal_checkout_started_at")}catch{}
+if(!startedFromLanding){const initialQuantity=Math.max(1,Math.floor(Number(qty.value)||1));window.natalAnalytics?.track("begin_checkout",{product_id:"basic",value:Number((price*initialQuantity).toFixed(2)),quantity:initialQuantity,currency:"BRL"})}
 let lastCepLookup="",cepController=null;
 const digits=v=>String(v||"").replace(/\D/g,"");
 const sentSteps=new Set();
