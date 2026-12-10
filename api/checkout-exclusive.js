@@ -4,7 +4,7 @@ const {validatePixPayload}=require("./_pix");
 const PRICE=124.00;
 const ACCESS_TOKEN_SHA256="73cec8600757f2ae21d853ef27e31f6a47422c8f224f9ddf5f7ae14139e2be43";
 const ACCESS_TOKEN_EXPIRES_AT=Date.parse("2026-12-12T17:17:08.688874Z");
-const PIX_PAYLOAD="00020101021226780014br.gov.bcb.pix2556qrcode.lbpay.com.br/cob/951d5ec7b87243aeb0ef274afb56774b5204000053039865802BR5905LBPay6009SAO PAULO62070503***63043EC1";
+const PIX_PAYLOAD="00020101021226780014br.gov.bcb.pix2556qrcode.lbpay.com.br/cob/0f1bc671ef04407289878256c3fbc24e5204000053039865802BR5905LBPay6009SAO PAULO62070503***63042E49";
 const digits=value=>String(value||"").replace(/\D/g,"");
 const clean=(value,max)=>typeof value==="string"?value.trim().slice(0,max):"";
 function validCpf(value){
