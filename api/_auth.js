@@ -9,7 +9,7 @@ function configurationStatus(){
  const temporaryExpiresAt=process.env.ADMIN_TEMP_EXPIRES_AT||"";
  if(temporaryExpiresAt){
   const expiry=Date.parse(temporaryExpiresAt);
-  if(process.env.VERCEL_ENV!=="preview"||!Number.isFinite(expiry))invalid.push("ADMIN_TEMP_EXPIRES_AT");
+  if(!Number.isFinite(expiry))invalid.push("ADMIN_TEMP_EXPIRES_AT");
   else if(expiry<=Date.now())invalid.push("ADMIN_TEMP_EXPIRED");
  }
  if(process.env.ADMIN_PASSWORD&&process.env.ADMIN_PASSWORD.length<7)invalid.push("ADMIN_PASSWORD");
